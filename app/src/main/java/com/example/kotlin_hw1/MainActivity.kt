@@ -52,14 +52,14 @@ fun NumbersScreen() {
             }
         },
         floatingActionButtonPosition = FabPosition.Center
-    ) { innerPading ->
+    ) { innerPadding ->
         val spacing = dimensionResource(R.dimen.grid_spacing)
         val padding = dimensionResource(R.dimen.grid_padding)
 
         LazyVerticalGrid(
             // кол-во колонок (3-портрект, 4-ландшафт)
             columns = GridCells.Fixed(integerResource(R.integer.grid_columns)),
-            modifier = Modifier.fillMaxSize().padding(innerPading),
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
 
             // отступ в конце, что надпись не перекрывала карточки
             contentPadding = PaddingValues(
