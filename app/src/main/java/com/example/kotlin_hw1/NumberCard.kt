@@ -10,11 +10,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.foundation.clickable
 
 // квадратная карточка с элементом внутри
 // чет-красный, нечет-синий
 @Composable
-fun NumberCard(index: Int, modifier: Modifier = Modifier){
+fun NumberCard(index: Int, onClick: () -> Unit, modifier: Modifier = Modifier){
     //цвет квадрата
     val colour_background = if (index%2 == 0){
         colorResource(R.color.card_chet)
@@ -28,8 +29,11 @@ fun NumberCard(index: Int, modifier: Modifier = Modifier){
     }
 
     Box(
-        modifier = modifier.aspectRatio(1f).background(colour_background),
-            contentAlignment = Alignment.Center
+        modifier = modifier
+            .aspectRatio(1f)
+            .background(colour_background)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
         Text(
             text = index.toString(),
