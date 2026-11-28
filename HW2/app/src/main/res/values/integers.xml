@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="gallery_columns">2</integer>
+    <integer name="prefetch_distance">4</integer>
+    <integer name="page_size">18</integer>
+    <integer name="thumbnail_max_side">900</integer>
+    <integer name="image_cache_bytes">67108864</integer>
+</resources>

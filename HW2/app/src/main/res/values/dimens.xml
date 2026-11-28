@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_s">6dp</dimen>
+    <dimen name="space_m">12dp</dimen>
+    <dimen name="space_l">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+    <dimen name="header_top">16dp</dimen>
+    <dimen name="header_bottom">14dp</dimen>
+    <dimen name="header_line">1dp</dimen>
+    <dimen name="corner_card">14dp</dimen>
+    <dimen name="corner_button">24dp</dimen>
+    <dimen name="progress_main">44dp</dimen>
+    <dimen name="progress_footer">24dp</dimen>
+    <dimen name="progress_footer_stroke">3dp</dimen>
+    <dimen name="tap_target">48dp</dimen>
+    <dimen name="icon_error">56dp</dimen>
+</resources>

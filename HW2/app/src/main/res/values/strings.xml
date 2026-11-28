@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Фотолента</string>
+    <string name="photos_api_base_url" translatable="false">https://picsum.photos/</string>
+    <string name="loading_initial">Загружаем фотографии</string>
+    <string name="loading_more">Загружаем ещё фотографии</string>
+    <string name="retry">Повторить</string>
+    <string name="retry_image">Загрузить снова</string>
+    <string name="error_title">Не удалось загрузить фото</string>
+    <string name="error_network">Проверьте подключение к интернету и повторите попытку.</string>
+    <string name="error_server">Сервис фотографий временно недоступен.</string>
+    <string name="error_response">Сервис вернул неожиданные данные.</string>
+    <string name="error_storage">Не удалось прочитать или сохранить данные фотоленты.</string>
+    <string name="photo_number">№ %1$d</string>
+    <string name="photo_description">Фото № %1$d, автор %2$s</string>
+    <string name="notification_channel">Выбранные фотографии</string>
+    <string name="notification_title">Фото № %1$d</string>
+    <string name="notification_author">Автор: %1$s</string>
+    <string name="notifications_disabled">Разрешите уведомления в настройках приложения.</string>
+</resources>
