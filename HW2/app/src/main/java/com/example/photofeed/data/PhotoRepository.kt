@@ -2,8 +2,10 @@ package com.example.photofeed.data
 
 import android.database.sqlite.SQLiteException
 import com.google.gson.JsonParseException
+import com.google.gson.stream.MalformedJsonException
 import java.io.IOException
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
@@ -29,7 +31,13 @@ class PhotoRepository(
         withContext(Dispatchers.IO) {
             val response = try {
                 api.getPhotos(pageNumber, pageSize)
+            } catch (failure: CancellationException) {
+                throw failure
             } catch (_: JsonParseException) {
+                throw PhotoLoadException(GalleryError.INVALID_RESPONSE)
+            } catch (_: MalformedJsonException) {
+                throw PhotoLoadException(GalleryError.INVALID_RESPONSE)
+            } catch (_: IllegalStateException) {
                 throw PhotoLoadException(GalleryError.INVALID_RESPONSE)
             } catch (_: IOException) {
                 throw PhotoLoadException(GalleryError.NETWORK)
