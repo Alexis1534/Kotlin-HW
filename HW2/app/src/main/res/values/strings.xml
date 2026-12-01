@@ -17,4 +17,5 @@
     <string name="notification_title">Фото № %1$d</string>
     <string name="notification_author">Автор: %1$s</string>
     <string name="notifications_disabled">Разрешите уведомления в настройках приложения.</string>
+    <string name="only_portrait_photos">Только вертикальные фото</string>
 </resources>

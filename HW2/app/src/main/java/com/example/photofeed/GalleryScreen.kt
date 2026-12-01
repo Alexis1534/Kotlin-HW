@@ -56,6 +56,11 @@ import com.example.photofeed.data.GalleryError
 import com.example.photofeed.data.Photo
 import kotlinx.coroutines.flow.first
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.Role
+
 @Composable
 internal fun GalleryScreen(
     state: GalleryState,
@@ -64,18 +69,26 @@ internal fun GalleryScreen(
     onRetryNextPage: () -> Unit,
     onPhotoSelected: (Photo) -> Unit,
 ) {
-    val gridState = rememberLazyStaggeredGridState()
-    val photoCount = state.photos.size
+    var onlyPortrait by rememberSaveable { mutableStateOf(false) }
+    val visiblePhotos = remember(state.photos, onlyPortrait) {
+        if (onlyPortrait) state.photos.filter { it.height > it.width } else state.photos
+    }
+    val gridState = key(onlyPortrait) { rememberLazyStaggeredGridState() }
+    val photoCount = visiblePhotos.size
     val prefetchDistance = integerResource(R.integer.prefetch_distance)
 
-    // запрашиваем уже след стр, пока еще видны последние карточки
-    LaunchedEffect(gridState, photoCount, prefetchDistance, state.appendLoading, state.appendError) {
-        if (photoCount > 0 && !state.appendLoading && state.appendError == null) {
-            snapshotFlow {
-                gridState.layoutInfo.visibleItemsInfo.any { item ->
-                    item.index < photoCount && item.index >= photoCount - prefetchDistance
-                }
-            }.first { it }
+    LaunchedEffect(
+        gridState, state.photos.size, photoCount, prefetchDistance,
+        state.appendLoading, state.appendError,
+    ) {
+        if (state.photos.isNotEmpty() && !state.appendLoading && state.appendError == null) {
+            if (photoCount > 0) {
+                snapshotFlow {
+                    gridState.layoutInfo.visibleItemsInfo.any { item ->
+                        item.index < photoCount && item.index >= photoCount - prefetchDistance
+                    }
+                }.first { it }
+            }
             onLoadNextPage()
         }
     }
@@ -109,6 +122,27 @@ internal fun GalleryScreen(
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onBackground,
             )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(
+                        value = onlyPortrait,
+                        role = Role.Switch,
+                        onValueChange = { onlyPortrait = it },
+                    )
+                    .heightIn(min = dimensionResource(R.dimen.tap_target))
+                    .padding(horizontal = dimensionResource(R.dimen.space_l)),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.only_portrait_photos),
+                    modifier = Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Switch(checked = onlyPortrait, onCheckedChange = null)
+            }
+
             HorizontalDivider(
                 thickness = dimensionResource(R.dimen.header_line),
                 color = colorResource(R.color.divider),
@@ -144,7 +178,7 @@ internal fun GalleryScreen(
                         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.space_s)),
                         verticalItemSpacing = dimensionResource(R.dimen.space_s),
                     ) {
-                        items(state.photos, key = { it.position }) { photo ->
+                        items(visiblePhotos, key = { it.position }) { photo ->
                             PhotoCard(photo = photo, onClick = { onPhotoSelected(photo) })
                         }
                         if (state.appendLoading || state.appendError != null) {
