@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="catalog_delay_ms">2000</integer>
+    <integer name="progress_segments">21</integer>
+    <integer name="card_cover_aspect_percent">320</integer>
+    <integer name="detail_cover_aspect_percent">200</integer>
+</resources>

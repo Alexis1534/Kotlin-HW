@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="catalog_fail_first_load">false</bool>
+</resources>

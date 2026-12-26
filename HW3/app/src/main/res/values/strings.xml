@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pledge</string>
+    <string name="home">Главная</string>
+    <string name="favorites">Избранное</string>
+    <string name="catalog_title">Проекты для поддержки</string>
+    <string name="search_hint">Проект или автор</string>
+    <string name="clear_search">Очистить поиск</string>
+    <string name="reset_search">Сбросить поиск</string>
+    <string name="category_all">Все</string>
+    <string name="category_design">Дизайн</string>
+    <string name="category_games">Игры</string>
+    <string name="category_music">Музыка</string>
+    <string name="back">Назад</string>
+    <string name="project">Проект</string>
+    <string name="add_favorite">Сохранить в избранное</string>
+    <string name="remove_favorite">Убрать из избранного</string>
+    <string name="favorites_empty">Сохраните проект сердечком в ленте</string>
+    <string name="go_to_projects">К проектам</string>
+    <string name="no_results">Проектов не найдено</string>
+    <string name="no_projects">Пока нет проектов</string>
+    <string name="project_not_found">Проект недоступен</string>
+    <string name="loading">Загружаем проекты</string>
+    <string name="load_error">Не удалось загрузить проекты</string>
+    <string name="retry">Повторить</string>
+    <string name="collected_of">%1$s / %2$s TON</string>
+    <string name="collected_ton">%1$s TON</string>
+    <string name="goal_ton">Цель сбора %1$s TON</string>
+    <string name="funding_progress">Сбор %1$d%%</string>
+    <string name="forecast">Прогноз</string>
+    <string name="forecast_pledge">Прогноз Pledge</string>
+    <string name="forecast_chance">Шанс выполнить обещания</string>
+    <string name="forecast_percent">%1$d%%</string>
+    <string name="forecast_explain">Что влияет на прогноз?</string>
+    <string name="forecast_collapse">Свернуть подробности</string>
+    <string name="forecast_basis">Основания прогноза</string>
+    <string name="forecast_risk">Что может измениться</string>
+    <string name="forecast_disclaimer">Учебный прогноз. Он не гарантирует результат.</string>
+    <string name="about_project">О проекте</string>
+    <plurals name="author_project_count">
+        <item quantity="one">%d проект</item>
+        <item quantity="few">%d проекта</item>
+        <item quantity="many">%d проектов</item>
+        <item quantity="other">%d проектов</item>
+    </plurals>
+</resources>

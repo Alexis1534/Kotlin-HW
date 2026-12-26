@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_s">8dp</dimen>
+    <dimen name="space_m">12dp</dimen>
+    <dimen name="space_l">16dp</dimen>
+    <dimen name="page_margin">22dp</dimen>
+    <dimen name="card_spacing">28dp</dimen>
+    <dimen name="rounding">18dp</dimen>
+    <dimen name="toolbar_height">62dp</dimen>
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="bottom_bar_height">60dp</dimen>
+    <dimen name="icon_size">22dp</dimen>
+    <dimen name="icon_small">16dp</dimen>
+    <dimen name="mark_size">34dp</dimen>
+    <dimen name="empty_mark_size">82dp</dimen>
+    <dimen name="progress_height">7dp</dimen>
+    <dimen name="card_cover_title">28sp</dimen>
+    <dimen name="detail_cover_title">36sp</dimen>
+    <dimen name="forecast_value">34sp</dimen>
+    <dimen name="content_max_width">600dp</dimen>
+    <dimen name="cover_label_max_width">145dp</dimen>
+    <dimen name="progress_gap">1dp</dimen>
+    <dimen name="progress_rounding">1dp</dimen>
+</resources>
