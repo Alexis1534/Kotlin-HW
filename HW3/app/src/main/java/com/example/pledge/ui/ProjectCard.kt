@@ -113,6 +113,7 @@ internal fun ProjectCard(
 @Composable
 internal fun ProjectCover(project: Project, detail: Boolean = false) {
     val coverAspect = if (detail) R.integer.detail_cover_aspect_percent else R.integer.card_cover_aspect_percent
+    val labelWidth = integerResource(R.integer.cover_label_width_percent) / 100f
     val shape = RoundedCornerShape(dimensionResource(R.dimen.rounding))
     Box(
         modifier = Modifier
@@ -130,7 +131,7 @@ internal fun ProjectCover(project: Project, detail: Boolean = false) {
         Column(
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .fillMaxWidth(0.52f)
+                .fillMaxWidth(labelWidth)
                 .padding(start = dimensionResource(R.dimen.space_l)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.space_xs)),
         ) {
@@ -283,5 +284,8 @@ private fun ForecastBadge(chance: Int) {
     }
 }
 
-internal fun formatNumber(number: Number): String =
-    NumberFormat.getNumberInstance(Locale.forLanguageTag("ru-RU")).format(number)
+@Composable
+internal fun formatNumber(number: Number): String {
+    val locale = Locale.forLanguageTag(stringResource(R.string.number_format_locale))
+    return NumberFormat.getNumberInstance(locale).format(number)
+}

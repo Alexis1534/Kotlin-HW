@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="project_covers">
+        <item>@drawable/cover_luma</item>
+        <item>@drawable/cover_pereval</item>
+        <item>@drawable/cover_echo</item>
+    </array>
+</resources>

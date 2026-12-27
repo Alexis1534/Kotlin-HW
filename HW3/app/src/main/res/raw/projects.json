@@ -1,7 +1,7 @@
 [
   {
     "id": "luma",
-    "cover": "luma",
+    "cover": "cover_luma",
     "name": "Luma",
     "kind": "Адаптивный светильник",
     "title": "Свет, который адаптируется",
@@ -19,7 +19,7 @@
   },
   {
     "id": "pereval",
-    "cover": "pereval",
+    "cover": "cover_pereval",
     "name": "Перевал",
     "kind": "Настольная игра",
     "title": "Экспедиция в горы",
@@ -37,7 +37,7 @@
   },
   {
     "id": "echo",
-    "cover": "echo",
+    "cover": "cover_echo",
     "name": "Эхо",
     "kind": "Музыкальный мини-альбом",
     "title": "Звуки, которые остаются",

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pledge</string>
+    <string name="number_format_locale" translatable="false">ru-RU</string>
     <string name="home">Главная</string>
     <string name="favorites">Избранное</string>
     <string name="catalog_title">Проекты для поддержки</string>

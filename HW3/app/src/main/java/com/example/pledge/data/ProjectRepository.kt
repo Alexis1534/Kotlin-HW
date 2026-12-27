@@ -1,6 +1,7 @@
 package com.example.pledge.data
 
 import android.content.res.Resources
+import androidx.core.content.res.use
 import com.example.pledge.R
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -20,10 +21,20 @@ internal class ProjectRepository(private val resources: Resources) {
         }
         val content = resources.openRawResource(R.raw.projects).bufferedReader().use { it.readText() }
         val catalog = JSONArray(content)
-        List(catalog.length()) { index -> catalog.getJSONObject(index).toProject() }
+        val covers = readCovers()
+        List(catalog.length()) { index -> catalog.getJSONObject(index).toProject(covers) }
     }
 
-    private fun JSONObject.toProject(): Project {
+    private fun readCovers(): Map<String, Int> =
+        resources.obtainTypedArray(R.array.project_covers).use { covers ->
+            (0 until covers.length()).associate { index ->
+                val drawable = covers.getResourceId(index, 0)
+                require(drawable != 0) { "Invalid project cover at index $index" }
+                resources.getResourceEntryName(drawable) to drawable
+            }
+        }
+
+    private fun JSONObject.toProject(covers: Map<String, Int>): Project {
         val id = getString("id")
         val category = Category.valueOf(getString("category"))
         val author = getJSONObject("author")
@@ -32,6 +43,8 @@ internal class ProjectRepository(private val resources: Resources) {
         val raised = getInt("raisedTon")
         val chance = forecast.getInt("chance")
         require(target > 0 && raised >= 0 && chance in 0..100)
+        val coverName = getString("cover")
+        val cover = requireNotNull(covers[coverName]) { "Unknown project cover: $coverName" }
         return Project(
             id = id,
             name = getString("name"),
@@ -51,12 +64,7 @@ internal class ProjectRepository(private val resources: Resources) {
                 basis = forecast.getString("basis"),
                 risk = forecast.getString("risk"),
             ),
-            cover = when (getString("cover")) {
-                "luma" -> R.drawable.cover_luma
-                "pereval" -> R.drawable.cover_pereval
-                "echo" -> R.drawable.cover_echo
-                else -> throw IllegalArgumentException("Unknown project cover")
-            },
+            cover = cover,
         )
     }
 }
