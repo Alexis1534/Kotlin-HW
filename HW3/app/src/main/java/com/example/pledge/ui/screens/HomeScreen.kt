@@ -1,18 +1,17 @@
 package com.example.pledge.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -35,6 +34,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import com.example.pledge.R
 import com.example.pledge.data.Category
 import com.example.pledge.data.Project
@@ -64,6 +64,7 @@ internal fun HomeScreen(
     val margin = dimensionResource(R.dimen.page_margin)
     val focusManager = LocalFocusManager.current
     LazyColumn(
+        modifier = Modifier.fillMaxSize(),
         state = listState,
         contentPadding = PaddingValues(horizontal = margin, vertical = dimensionResource(R.dimen.space_l)),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.space_l)),
@@ -76,15 +77,24 @@ internal fun HomeScreen(
         }
         item(key = "categories") {
             Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
+                modifier = Modifier.fillMaxWidth().selectableGroup(),
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.space_s)),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                CategoryChip(label = stringResource(R.string.category_all), selected = category == null) {
+                CategoryChip(
+                    label = stringResource(R.string.category_all),
+                    selected = category == null,
+                    modifier = Modifier.weight(1f),
+                ) {
                     focusManager.clearFocus()
                     onCategoryChange(null)
                 }
                 Category.entries.forEach { option ->
-                    CategoryChip(label = stringResource(option.label), selected = option == category) {
+                    CategoryChip(
+                        label = stringResource(option.label),
+                        selected = option == category,
+                        modifier = Modifier.weight(1f),
+                    ) {
                         focusManager.clearFocus()
                         onCategoryChange(option)
                     }
@@ -155,11 +165,11 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
 }
 
 @Composable
-private fun CategoryChip(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun CategoryChip(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val background = colorResource(if (selected) R.color.header else R.color.lilac)
     val foreground = colorResource(if (selected) R.color.on_dark else R.color.ink)
     Box(
-        modifier = Modifier
+        modifier = modifier
             .heightIn(min = dimensionResource(R.dimen.touch_target))
             .clip(CircleShape)
             .selectable(selected, role = Role.Tab, onClick = onClick),
@@ -169,8 +179,11 @@ private fun CategoryChip(label: String, selected: Boolean, onClick: () -> Unit) 
             text = label,
             color = foreground,
             style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.background(background, CircleShape)
-                .padding(horizontal = dimensionResource(R.dimen.space_l), vertical = dimensionResource(R.dimen.space_s)),
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(background, CircleShape)
+                .padding(horizontal = dimensionResource(R.dimen.space_xs), vertical = dimensionResource(R.dimen.space_s)),
         )
     }
 }

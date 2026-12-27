@@ -35,7 +35,6 @@ import com.example.pledge.data.Forecast
 import com.example.pledge.data.Project
 import com.example.pledge.ui.AuthorRow
 import com.example.pledge.ui.FundingProgress
-import com.example.pledge.ui.PledgeButton
 import com.example.pledge.ui.PledgeIcon
 import com.example.pledge.ui.ProjectCover
 import com.example.pledge.ui.SectionHeading
@@ -43,30 +42,23 @@ import com.example.pledge.ui.formatNumber
 import com.example.pledge.ui.textSize
 
 @Composable
-internal fun ProjectScreen(project: Project, saved: Boolean, onToggleFavorite: () -> Unit) {
+internal fun ProjectScreen(project: Project) {
     val margin = dimensionResource(R.dimen.page_margin)
     val spacing = dimensionResource(R.dimen.space_l)
-    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = margin, vertical = spacing),
-            verticalArrangement = Arrangement.spacedBy(spacing),
-        ) {
-            ProjectCover(project, detail = true)
-            SectionHeading(project.title)
-            AuthorRow(project.author)
-            ProjectFunding(project)
-            ForecastPanel(project.id, project.forecast)
-            AboutSection(stringResource(R.string.about_project), project.summary)
-        }
-        PledgeButton(
-            label = if (saved) R.string.remove_favorite else R.string.add_favorite,
-            onClick = onToggleFavorite,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = margin, vertical = spacing),
-        )
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = margin, vertical = spacing),
+        verticalArrangement = Arrangement.spacedBy(spacing),
+    ) {
+        ProjectCover(project, detail = true)
+        SectionHeading(project.title)
+        AuthorRow(project.author, showChevron = true)
+        ProjectFunding(project)
+        ForecastPanel(project.id, project.forecast)
+        AboutSection(stringResource(R.string.about_project), project.summary)
     }
 }
 

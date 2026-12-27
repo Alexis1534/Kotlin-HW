@@ -99,7 +99,7 @@ internal fun PledgeApp(
                             onAction = onRetry,
                         )
                         is CatalogState.Ready -> when {
-                            project != null -> ProjectScreen(project, saved, { onToggleFavorite(project.id) })
+                            project != null -> ProjectScreen(project)
                             isProjectOpen -> StatusMessage(
                                 label = R.string.project_not_found,
                                 action = R.string.back,

@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -188,26 +189,49 @@ internal fun FavoriteToggle(
 }
 
 @Composable
-internal fun AuthorRow(author: Author) {
+internal fun AuthorRow(author: Author, showChevron: Boolean = false) {
     val style = MaterialTheme.typography.bodySmall
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val iconSize = dimensionResource(R.dimen.icon_small)
     Row(
-        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.space_s)),
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(author.name, color = muted, style = style, modifier = Modifier.weight(1f, fill = false))
-        Icon(
-            painter = painterResource(R.drawable.ic_star),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(dimensionResource(R.dimen.icon_small)),
+        Text(
+            text = author.name,
+            color = muted,
+            style = style,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+                .padding(end = dimensionResource(R.dimen.space_xs)),
         )
-        Text(formatNumber(author.rating), color = muted, style = style)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.space_m)),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_star),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(iconSize),
+            )
+            Text(formatNumber(author.rating), color = muted, style = style)
+        }
         Text(
             pluralStringResource(R.plurals.author_project_count, author.projectCount, author.projectCount),
             color = muted,
             style = style,
         )
+        if (showChevron) {
+            Icon(
+                painter = painterResource(R.drawable.ic_down),
+                contentDescription = null,
+                tint = muted,
+                modifier = Modifier.size(iconSize).rotate(-90f),
+            )
+        }
     }
 }
 
