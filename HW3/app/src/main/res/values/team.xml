@@ -1,0 +1,17 @@
+<resources>
+    <color name="mark_light">#DEC0FE</color>
+    <color name="mark_medium">#AC7CD9</color>
+    <color name="mark_dark">#8250B1</color>
+    <integer name="catalog_delay_ms">2000</integer>
+    <string name="clear_search">Очистить поиск</string>
+    <string name="forecast_basis">Основания прогноза</string>
+    <string name="forecast_risk">Что может измениться</string>
+    <string name="forecast_disclaimer">Учебный прогноз. Он не гарантирует результат.</string>
+    <string name="forecast_progress">Прогресс сбора</string>
+    <string name="what_you_get">Что вы получите</string>
+    <string name="already_supported">Вы поддержали проект</string>
+    <string name="my_amount">Ваш взнос</string>
+    <string name="campaign">К проекту</string>
+    <string name="show_forecast">Подробнее о прогнозе</string>
+    <string name="team_label">Pledge Team</string>
+</resources>

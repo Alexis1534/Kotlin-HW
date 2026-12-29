@@ -5,7 +5,7 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="@color/header"
+        android:fillColor="@color/plum"
         android:pathData="M5,0 H19 Q24,0 24,5 V19 Q24,24 19,24 H5 Q0,24 0,19 V5 Q0,0 5,0 Z" />
     <path
         android:fillColor="@color/mark_medium"

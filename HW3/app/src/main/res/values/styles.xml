@@ -1,0 +1,25 @@
+<resources>
+    <color name="plum">#301B40</color>
+    <color name="paper">#FDFBFF</color>
+    <color name="ink">#2C183C</color>
+    <color name="muted">#60546F</color>
+    <color name="purple">#683BA7</color>
+    <color name="lilac">#F0E9FC</color>
+    <color name="track">#E7E1EE</color>
+    <color name="lime">#D4FC7C</color>
+    <color name="wallet">#523669</color>
+    <color name="white">#FFFFFF</color>
+    <style name="Theme.Pledge" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/purple</item>
+    </style>
+    <dimen name="margin">20dp</dimen>
+    <dimen name="gap">12dp</dimen>
+    <dimen name="radius">16dp</dimen>
+    <dimen name="max_width">620dp</dimen>
+    <integer-array name="amounts">
+        <item>500</item>
+        <item>1500</item>
+        <item>5000</item>
+    </integer-array>
+</resources>

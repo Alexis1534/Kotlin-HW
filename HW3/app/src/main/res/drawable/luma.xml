@@ -1,0 +1,67 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="195dp" android:height="60dp"
+    android:viewportWidth="585" android:viewportHeight="180">
+    <group android:translateX="128">
+        <path android:pathData="M-128,0 H457 V180 H-128 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:startX="0" android:startY="100" android:endX="359" android:endY="0"
+                    android:startColor="#3D245D" android:centerColor="#7547A2" android:endColor="#885AB5" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M-128,0 H457 V180 H-128 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="272" android:centerY="114" android:gradientRadius="124"
+                    android:startColor="#FFE7B7" android:centerColor="#CB8E9F" android:endColor="#00875AB4" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M-128,135 H457 V180 H-128 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:startX="0" android:startY="135" android:endX="0" android:endY="180"
+                    android:startColor="#BD86B3" android:endColor="#53336C" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M-128,135 H457 V180 H-128 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="265" android:centerY="135" android:gradientRadius="141"
+                    android:startColor="#FFF2C8" android:centerColor="#66FFD4B3" android:endColor="#00FFD4B3" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M190,152 a70,10 0,1 0,140 0 a70,10 0,1 0,-140 0">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="260" android:centerY="152" android:gradientRadius="68"
+                    android:startColor="#502D48" android:endColor="#00482C58" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M215,150 a51,8 0,1 0,102 0 a51,8 0,1 0,-102 0">
+            <aapt:attr name="android:fillColor">
+                <gradient android:startX="215" android:startY="150" android:endX="317" android:endY="150"
+                    android:startColor="#38204E" android:centerColor="#FFDCAE" android:endColor="#33143C" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M221,148 a45,6 0,1 0,90 0 a45,6 0,1 0,-90 0">
+            <aapt:attr name="android:fillColor">
+                <gradient android:startX="221" android:startY="145" android:endX="311" android:endY="145"
+                    android:startColor="#784964" android:centerColor="#FFF3D1" android:endColor="#865574" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M256,86 H276 V148 Q266,152 256,148 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:startX="256" android:startY="110" android:endX="276" android:endY="110"
+                    android:startColor="#8A4F5C" android:centerColor="#FFEDC3" android:endColor="#985455" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M193,92 C193,-10 339,-10 339,92 Q266,80 193,92">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="239" android:centerY="15" android:gradientRadius="99"
+                    android:startColor="#FFFAFF" android:centerColor="#CCA4F8" android:endColor="#693A91" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M193,92 a73,9 0,1 0,146 0 a73,9 0,1 0,-146 0">
+            <aapt:attr name="android:fillColor">
+                <gradient android:startX="266" android:startY="83" android:endX="266" android:endY="101"
+                    android:startColor="#E5A98F" android:centerColor="#FFFFE4" android:endColor="#FFE59F" />
+            </aapt:attr>
+        </path>
+    </group>
+</vector>
