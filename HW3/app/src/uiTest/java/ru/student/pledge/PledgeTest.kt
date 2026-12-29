@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
 class PledgeTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
-    // У каждого сценария в Robolectric свой начальный баланс и пустое избранное.
+    // сбрасываем взносы и избранное, чтобы тесты не зависели от порядка запуска
     @After fun resetTestData() {
         ui.activity.getSharedPreferences("pledge", android.content.Context.MODE_PRIVATE)
             .edit().clear().commit()
@@ -25,6 +25,7 @@ class PledgeTest {
 
     private fun waitForPage() {
         ui.waitForIdle()
+        // пропускаем две секунды загрузки, чтобы тест не ждал их в реальном времени
         shadowOf(Looper.getMainLooper()).idleFor(2300, TimeUnit.MILLISECONDS)
         ui.waitUntil(timeoutMillis = 8000) {
             ui.onAllNodesWithText("Загружаем данные…").fetchSemanticsNodes().isEmpty()
@@ -99,7 +100,7 @@ class PledgeTest {
         ui.onNodeWithText("Недостаточно средств. Выберите меньшую сумму.").assertExists()
     }
 
-    // Переход из отфильтрованного списка и возврат после пересоздания экрана.
+    // при возврате из карточки фильтр по играм должен остаться
     @Test fun openProjectAndReturnToFilteredList() {
         waitForPage()
         ui.onNodeWithText("Игры").performClick()

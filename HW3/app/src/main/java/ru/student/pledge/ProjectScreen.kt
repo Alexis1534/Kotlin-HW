@@ -18,7 +18,8 @@ fun ProjectScreen(
 ) {
     var showSupport by rememberSaveable { mutableStateOf(false) }
     val funded = user.funded(project)
-    val supported = user.contribution(project.id) > 0
+    val contribution = user.contribution(project.id)
+    val supported = contribution > 0
 
     Column(Modifier.fillMaxSize().padding(horizontal = margin)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = gap),
@@ -32,10 +33,10 @@ fun ProjectScreen(
             Section(stringResource(R.string.what_you_get), project.reward)
             if (supported) {
                 ItemRow(stringResource(R.string.my_amount),
-                    stringResource(R.string.ton, number(user.contribution(project.id))))
+                    stringResource(R.string.ton, number(contribution)))
             }
         }
-        // Кнопка остаётся доступной при прокрутке описания.
+        // кнопку выносим за пределы прокрутки, чтобы она оставалась внизу
         Box(Modifier.padding(vertical = gap)) {
             Action(if (supported) R.string.already_supported else R.string.support,
                 enabled = !supported) { showSupport = true }

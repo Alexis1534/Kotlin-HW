@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.json.JSONException
 
+// пока файл загружается, пустой каталог показывать рано
 sealed interface CatalogState {
     data object Loading : CatalogState
     data object Error : CatalogState
@@ -28,6 +29,7 @@ class CatalogModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun retry() {
+        // пока файл грузится, повторный запрос не нужен
         if (mutableState.value == CatalogState.Error) load()
     }
 
@@ -49,10 +51,11 @@ class CatalogModel(application: Application) : AndroidViewModel(application) {
     }
 }
 
-// Общее состояние всех экранов. Взносы учебные, суммы храним в сотых долях TON.
 class UserModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("pledge", Context.MODE_PRIVATE)
     private val store = FavoritesStore(app)
+    private var payments by mutableStateOf(readPayments())
+
     var favorites by mutableStateOf(store.read())
         private set
     var spent by mutableIntStateOf(prefs.getInt("spent", 0))
@@ -64,24 +67,37 @@ class UserModel(app: Application) : AndroidViewModel(app) {
         store.save(favorites)
     }
 
-    // Изменение карты сразу обновляет ленту, детали и раздел «Участие».
-    private var payments by mutableStateOf(
-        prefs.all.filterKeys { it.startsWith("amount_") }
-    )
+    private fun readPayments(): Map<String, Int> {
+        val amounts = mutableMapOf<String, Int>()
+        // из всех настроек выбираем только записи с префиксом amount_
+        for ((key, amount) in prefs.all) {
+            if (key.startsWith("amount_") && amount is Int) {
+                amounts[key] = amount
+            }
+        }
+        return amounts
+    }
 
-    fun contribution(id: Int): Int = payments["amount_$id"] as? Int ?: 0
+    fun contribution(id: Int): Int = payments["amount_$id"] ?: 0
 
+    fun availableHundredths(profile: Profile): Int = profile.balance * 100 - spent
+
+    // прибавляем взнос к исходной сумме из файла, чтобы не учесть его дважды
     fun funded(project: Project) = project.copy(raised = project.raised + contribution(project.id))
 
     fun pay(project: Project, profile: Profile, tons: Int): Boolean {
-        if (contribution(project.id) > 0) return false
-        val cost = tons * 100 + profile.feeHundredths
-        if (tons <= 0 || cost > profile.balance * 100 - spent) return false
+        // один проект можно поддержать только раз
+        if (tons <= 0 || contribution(project.id) > 0) return false
+        val cost = profile.costHundredths(tons)
+        if (cost > availableHundredths(profile)) return false
+
+        val key = "amount_${project.id}"
         spent += cost
-        payments = payments + ("amount_${project.id}" to tons)
+        payments = payments + (key to tons)
+        // в расходы включаем комиссию, в сбор проекта идет только сам взнос
         prefs.edit()
             .putInt("spent", spent)
-            .putInt("amount_${project.id}", tons)
+            .putInt(key, tons)
             .apply()
         return true
     }

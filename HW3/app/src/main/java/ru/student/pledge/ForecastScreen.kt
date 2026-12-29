@@ -58,6 +58,7 @@ fun ForecastPanel(forecast: Forecast, open: () -> Unit) {
 
 @Composable
 fun ForecastScreen(project: Project, back: () -> Unit) {
+    // после взноса пересчитываем сбор, а прогноз берем из каталога
     val forecast = project.forecast
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin),
         verticalArrangement = Arrangement.spacedBy(margin)) {

@@ -5,7 +5,10 @@ import org.json.JSONObject
 data class Profile(
     val name: String, val initials: String, val wallet: String,
     val balance: Int, val rate: Int, val feeHundredths: Int
-)
+) {
+    // считаем в сотых долях, чтобы не потерять комиссию
+    fun costHundredths(tons: Int): Int = tons * 100 + feeHundredths
+}
 
 data class Forecast(
     val chance: Int,
@@ -31,6 +34,7 @@ data class Project(
     val history: String,
     val reward: String
 ) {
+    // шкала заканчивается на 100%, даже если собрали больше
     val progress: Int
         get() = (raised * 100L / goal).coerceIn(0, 100).toInt()
 }
@@ -74,14 +78,19 @@ fun parseCatalog(text: String): Catalog {
             history = item.getString("history"),
             reward = item.getString("reward")
         )
-        require(project.goal > 0 && project.raised >= 0 && project.forecast.chance in 0..100)
-        require(project.id > 0 && ids.add(project.id))
+        require(project.goal > 0)
+        require(project.raised >= 0)
+        require(project.forecast.chance in 0..100)
+        // если id совпадут, в избранное попадут сразу оба проекта
+        require(project.id > 0 && project.id !in ids)
+        ids.add(project.id)
         projects.add(project)
     }
     return Catalog(profile, projects)
 }
 
 fun filterProjects(projects: List<Project>, category: String, query: String): List<Project> {
+    // запрос north совпадает с началом названия студии
     val search = query.trim()
     return projects.filter { project ->
         val inCategory = category.isEmpty() || project.category == category

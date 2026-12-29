@@ -35,6 +35,7 @@ fun ProjectList(
     showPayments: Boolean = false
 ) {
     val focus = LocalFocusManager.current
+    // после поворота восстанавливаем и запрос, и категорию
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("") }
     val categories = remember(projects) { listOf("") + projects.map { it.category }.distinct() }
@@ -83,6 +84,7 @@ fun ProjectList(
                 }
             }
         }
+        // после фильтрации позиция карточки меняется, поэтому ключом служит id
         items(visible, key = { it.id }) { project ->
             ProjectCard(project, user, { open(project.id) }, { forecast(project.id) })
         }
@@ -130,8 +132,9 @@ private fun ProjectCard(project: Project, user: UserModel, open: () -> Unit, for
         Spacer(Modifier.height(gap))
         Text(project.title, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
         Author(project)
-        if (user.contribution(project.id) > 0) {
-            ItemRow(stringResource(R.string.my_amount), stringResource(R.string.ton, number(user.contribution(project.id))))
+        val contribution = user.contribution(project.id)
+        if (contribution > 0) {
+            ItemRow(stringResource(R.string.my_amount), stringResource(R.string.ton, number(contribution)))
             Spacer(Modifier.height(gap))
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -161,7 +164,7 @@ fun coverId(project: Project, large: Boolean) = when (project.image) {
 @Composable
 fun Cover(project: Project, user: UserModel, large: Boolean) {
     Box(Modifier.fillMaxWidth().clip(rounded).background(palette.primary)) {
-        // На широком экране обложка растёт вместе с карточкой.
+        // для обложки в ленте оставляем меньше места по высоте
         Spacer(Modifier.fillMaxWidth().aspectRatio(if (large) 2f else 3.25f))
         Image(painterResource(coverId(project, large)), null, Modifier.matchParentSize(),
             contentScale = ContentScale.Crop, alignment = BiasAlignment(0.15f, 0f))
@@ -209,6 +212,7 @@ fun Author(project: Project, onClick: (() -> Unit)? = null) {
 @Composable
 fun FundingBar(progress: Int) {
     Row(Modifier.fillMaxWidth().height(8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        // при 67% закрашиваем 13 делений целиком и еще две пятых следующего
         repeat(20) { index ->
             val fill = ((progress - index * 5) / 5f).coerceIn(0f, 1f)
             Box(Modifier.weight(1f).fillMaxHeight().background(palette.surfaceVariant)) {

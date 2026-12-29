@@ -41,7 +41,7 @@ dependencies {
     testImplementation("org.json:json:20240303")
 }
 
-// Проверки экранов запускаются отдельно, чтобы обычная сборка не загружала Robolectric.
+// без флага запускаем только тесты каталога
 if (providers.gradleProperty("uiTests").isPresent) {
     android.testOptions.unitTests.isIncludeAndroidResources = true
     android.sourceSets.getByName("test").kotlin.srcDir("src/uiTest/java")

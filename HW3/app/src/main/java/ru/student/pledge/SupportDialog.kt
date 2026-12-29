@@ -20,8 +20,8 @@ fun SupportDialog(project: Project, profile: Profile, user: UserModel, close: ()
     var checking by rememberSaveable { mutableStateOf(false) }
     var paid by rememberSaveable { mutableStateOf(false) }
     val tons = rubles / profile.rate
-    val total = tons * 100 + profile.feeHundredths
-    val available = profile.balance * 100 - user.spent
+    val total = profile.costHundredths(tons)
+    val available = user.availableHundredths(profile)
     val enough = total <= available
 
     if (paid) {
@@ -71,8 +71,12 @@ fun SupportDialog(project: Project, profile: Profile, user: UserModel, close: ()
         },
         confirmButton = {
             TextButton(enabled = agreed && enough, onClick = {
-                if (checking) paid = user.pay(project, profile, tons)
-                else checking = true
+                // первое нажатие показывает итог, второе подтверждает взнос
+                if (checking) {
+                    paid = user.pay(project, profile, tons)
+                } else {
+                    checking = true
+                }
             }) { Text(stringResource(if (checking) R.string.confirm else R.string.check)) }
         },
         dismissButton = {

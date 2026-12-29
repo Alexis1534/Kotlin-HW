@@ -10,9 +10,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.draw.paint
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -45,19 +44,18 @@ fun ProfileScreen(profile: Profile, user: UserModel, openTab: (String) -> Unit, 
 @Composable
 private fun Balance(profile: Profile, user: UserModel, open: (() -> Unit)? = null) {
     val tap = if (open == null) Modifier else Modifier.clickable(onClick = open)
-    val ring = colorResource(R.color.white).copy(alpha = 0.18f)
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(palette.primary)
-        .drawBehind {
-            for (radius in listOf(96, 116, 136)) {
-                drawCircle(ring, radius.dp.toPx(), Offset(size.width - 55.dp.toPx(), 28.dp.toPx()),
-                    style = Stroke(1.dp.toPx()))
-            }
-        }
+        .paint(
+            painterResource(R.drawable.wallet_rings),
+            sizeToIntrinsics = false,
+            alignment = Alignment.TopEnd,
+            contentScale = ContentScale.None
+        )
         .then(tap).padding(margin).heightIn(min = 100.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.my_wallet), color = colorResource(R.color.white), fontSize = 14.sp)
-            Text(stringResource(R.string.ton, number((profile.balance * 100 - user.spent) / 100.0)),
+            Text(stringResource(R.string.ton, number(user.availableHundredths(profile) / 100.0)),
                 color = palette.onPrimary, fontWeight = FontWeight.Bold, fontSize = 30.sp)
         }
         Logo(86)
@@ -72,7 +70,7 @@ fun WalletScreen(profile: Profile, user: UserModel, home: () -> Unit) {
         ItemRow(stringResource(R.string.address), profile.wallet)
         HorizontalDivider()
         ItemRow(stringResource(R.string.balance),
-            stringResource(R.string.rub, number((profile.balance * 100 - user.spent) * profile.rate / 100.0)))
+            stringResource(R.string.rub, number(user.availableHundredths(profile) * profile.rate / 100.0)))
         Caption(stringResource(R.string.rate, profile.rate))
         Caption(stringResource(R.string.demo))
         Action(R.string.to_home, click = home)
@@ -84,6 +82,7 @@ fun HistoryScreen(
     projects: List<Project>, user: UserModel, open: (Int) -> Unit,
     forecast: (Int) -> Unit, home: () -> Unit
 ) {
+    // в историю попадают только проекты с подтвержденным взносом
     val supported = projects.filter { user.contribution(it.id) > 0 }
     if (supported.isEmpty()) {
         Message(R.string.empty_payments, R.string.to_home, home)

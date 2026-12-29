@@ -20,11 +20,13 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
 
 class MainActivity : ComponentActivity() {
+    // избранное и взносы общие для всех экранов
     private val user: UserModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,26 +54,7 @@ fun PledgeApp(user: UserModel) {
     val nav = rememberNavController()
     val current by nav.currentBackStackEntryAsState()
     val route = current?.destination?.route
-    val focus = LocalFocusManager.current
     val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-
-    fun openTab(name: String) {
-        if (nav.currentDestination?.route == name) return
-        nav.navigate(name) {
-            popUpTo("home")
-            launchSingleTop = true
-        }
-    }
-
-    fun openForecast(id: Int) {
-        focus.clearFocus()
-        nav.navigate("forecast/$id") { launchSingleTop = true }
-    }
-
-    fun openProject(id: Int) {
-        focus.clearFocus()
-        nav.navigate("project/$id") { launchSingleTop = true }
-    }
 
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
@@ -83,7 +66,7 @@ fun PledgeApp(user: UserModel) {
                         for (tab in tabs) {
                             NavigationBarItem(
                                 selected = route == tab.route,
-                                onClick = { openTab(tab.route) },
+                                onClick = { openTab(nav, tab.route) },
                                 icon = { Icon(painterResource(tab.icon), null, Modifier.size(22.dp)) },
                                 label = { Text(stringResource(tab.title), fontSize = 10.sp, maxLines = 1) },
                                 colors = NavigationBarItemDefaults.colors(
@@ -100,82 +83,87 @@ fun PledgeApp(user: UserModel) {
     ) { padding ->
         NavHost(nav, startDestination = "home", modifier = Modifier.padding(padding).imePadding()) {
             for (tab in tabs) {
-                composable(tab.route) {
-                    Page(onWallet = { nav.navigate("wallet") }) { data ->
-                        val projects = data.projects
-                        when (tab.route) {
-                            "home" -> ProjectList(projects, user, ::openProject, ::openForecast)
-                            "favorites" -> FavoritesScreen(projects, user, ::openProject, ::openForecast) { openTab("home") }
-                            "history" -> HistoryScreen(projects, user, ::openProject, ::openForecast) { openTab("home") }
-                            "profile" -> ProfileScreen(data.profile, user, ::openTab) { nav.navigate("wallet") }
-                        }
-                    }
-                }
+                composable(tab.route) { Page(tab.route, nav, user) }
             }
-            composable("wallet") {
-                Page(title = stringResource(R.string.my_wallet), back = { nav.popBackStack() }) {
-                    WalletScreen(it.profile, user) { openTab("home") }
-                }
-            }
+            composable("wallet") { Page("wallet", nav, user) }
 
-            // Navigation помещает целочисленный id в Bundle аргументов.
-            composable("project/{id}", listOf(navArgument("id") { type = NavType.IntType })) { entry ->
-                val id = entry.arguments?.getInt("id")
-                val model: CatalogModel = viewModel()
-                val state by model.state.collectAsStateWithLifecycle()
-                val catalog = (state as? CatalogState.Ready)?.catalog
-                val project = catalog?.projects?.find { it.id == id }
-                Page(
-                    title = project?.name.orEmpty(),
-                    back = { nav.popBackStack() },
-                    action = { if (project != null) Heart(project, user, onDark = true) },
-                    model = model
-                ) { data ->
-                    if (project == null) {
-                        Message(R.string.missing, R.string.to_home) { openTab("home") }
-                    } else {
-                        ProjectScreen(project, data.profile, user,
-                            author = { nav.navigate("author/$id") },
-                            forecast = { openForecast(project.id) },
-                            history = { openTab("history") }
-                        )
-                    }
-                }
+            // автора и прогноз ищем по id проекта
+            val arguments = listOf(navArgument("id") { type = NavType.IntType })
+            composable("project/{id}", arguments) { entry ->
+                Page("project", nav, user, entry.arguments?.getInt("id"))
             }
-            composable("forecast/{id}", listOf(navArgument("id") { type = NavType.IntType })) { entry ->
-                val id = entry.arguments?.getInt("id")
-                Page(title = stringResource(R.string.forecast_title), back = { nav.popBackStack() }) { data ->
-                    val project = data.projects.find { it.id == id }
-                    if (project == null) Message(R.string.missing, R.string.to_home) { openTab("home") }
-                    else ForecastScreen(user.funded(project)) { nav.popBackStack() }
-                }
+            composable("forecast/{id}", arguments) { entry ->
+                Page("forecast", nav, user, entry.arguments?.getInt("id"))
             }
-            composable("author/{id}", listOf(navArgument("id") { type = NavType.IntType })) { entry ->
-                val id = entry.arguments?.getInt("id")
-                Page(title = stringResource(R.string.author), back = { nav.popBackStack() }) { data ->
-                    val project = data.projects.find { it.id == id }
-                    if (project == null) Message(R.string.missing, R.string.to_home) { openTab("home") }
-                    else AuthorScreen(project) { nav.popBackStack() }
-                }
+            composable("author/{id}", arguments) { entry ->
+                Page("author", nav, user, entry.arguments?.getInt("id"))
             }
         }
     }
 }
 
+private fun openTab(nav: NavController, name: String) {
+    if (nav.currentDestination?.route == name) return
+
+    // при смене вкладки оставляем в стеке только главную
+    nav.navigate(name) {
+        popUpTo("home")
+        launchSingleTop = true
+    }
+}
+
 @Composable
-private fun Page(
-    title: String = "",
-    back: (() -> Unit)? = null,
-    onWallet: () -> Unit = {},
-    action: @Composable () -> Unit = { Logo() },
-    model: CatalogModel = viewModel(),
-    content: @Composable (Catalog) -> Unit
-) {
+private fun Page(route: String, nav: NavController, user: UserModel, id: Int? = null) {
+    val model: CatalogModel = viewModel()
+    val result = model.state.collectAsStateWithLifecycle().value
+    val focus = LocalFocusManager.current
+
+    fun openProject(id: Int) {
+        focus.clearFocus()
+        nav.navigate("project/$id") { launchSingleTop = true }
+    }
+
+    fun openForecast(id: Int) {
+        focus.clearFocus()
+        nav.navigate("forecast/$id") { launchSingleTop = true }
+    }
+
+    fun back() {
+        nav.popBackStack()
+    }
+
+    fun home() {
+        openTab(nav, "home")
+    }
+
+    fun wallet() {
+        nav.navigate("wallet")
+    }
+
+    // один раз ищем проект для заголовка и карточки
+    val project = if (result is CatalogState.Ready && id != null) {
+        result.catalog.projects.find { it.id == id }
+    } else {
+        null
+    }
+    val title = when (route) {
+        "project" -> project?.name.orEmpty()
+        "forecast" -> stringResource(R.string.forecast_title)
+        "author" -> stringResource(R.string.author)
+        "wallet" -> stringResource(R.string.my_wallet)
+        else -> ""
+    }
+
     Column(Modifier.fillMaxSize().background(palette.background), horizontalAlignment = Alignment.CenterHorizontally) {
-        Header(title, back, onWallet, action)
+        val isTab = tabs.any { it.route == route }
+        Header(title, if (isTab) null else ::back, ::wallet) {
+            when {
+                route != "project" -> Logo()
+                project != null -> Heart(project, user, onDark = true)
+            }
+        }
         Box(Modifier.widthIn(max = dimensionResource(R.dimen.max_width)).fillMaxSize()) {
-            val state by model.state.collectAsStateWithLifecycle()
-            when (val result = state) {
+            when (result) {
                 CatalogState.Error -> Message(R.string.error, R.string.retry, model::retry)
                 CatalogState.Loading -> Column(
                     Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally
@@ -183,7 +171,26 @@ private fun Page(
                     CircularProgressIndicator(color = palette.secondary)
                     Text(stringResource(R.string.loading), Modifier.padding(gap))
                 }
-                is CatalogState.Ready -> content(result.catalog)
+                is CatalogState.Ready -> {
+                    val projects = result.catalog.projects
+                    val profile = result.catalog.profile
+                    when {
+                        route == "home" -> ProjectList(projects, user, ::openProject, ::openForecast)
+                        route == "favorites" -> FavoritesScreen(projects, user, ::openProject, ::openForecast, ::home)
+                        route == "history" -> HistoryScreen(projects, user, ::openProject, ::openForecast, ::home)
+                        route == "profile" -> ProfileScreen(profile, user, { openTab(nav, it) }, ::wallet)
+                        route == "wallet" -> WalletScreen(profile, user, ::home)
+                        project == null -> Message(R.string.missing, R.string.to_home, ::home)
+                        route == "forecast" -> ForecastScreen(user.funded(project), ::back)
+                        route == "author" -> AuthorScreen(project, ::back)
+                        route == "project" -> ProjectScreen(
+                            project, profile, user,
+                            author = { nav.navigate("author/${project.id}") },
+                            forecast = { openForecast(project.id) },
+                            history = { openTab(nav, "history") }
+                        )
+                    }
+                }
             }
         }
     }

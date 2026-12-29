@@ -19,6 +19,7 @@ fun FavoritesScreen(
     projects: List<Project>, user: UserModel, open: (Int) -> Unit,
     forecast: (Int) -> Unit, home: () -> Unit
 ) {
+    // если проект убрали из каталога, его старый id можно пропустить
     val saved = projects.filter { it.id.toString() in user.favorites }
     if (saved.isNotEmpty()) {
         ProjectList(saved, user, open, forecast, R.string.favorites)

@@ -37,6 +37,7 @@ fun pledgeColors() = lightColorScheme(
     onSurfaceVariant = colorResource(R.color.muted)
 )
 
+// показываем дробную часть через запятую при любом языке телефона
 fun number(value: Number): String = NumberFormat.getInstance(Locale.forLanguageTag("ru")).format(value)
 
 @Composable
